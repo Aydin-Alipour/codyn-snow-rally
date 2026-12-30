@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Codyn • Snow Rally</title>
+<style>
+*{box-sizing:border-box;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#203449;color:white;font:700 14px Arial,sans-serif;overflow:hidden}
+canvas,#shade{position:fixed;inset:0;width:100%;height:100%}#shade{background:linear-gradient(#0b203861,transparent 23%,transparent 73%,#0b1c34aa),radial-gradient(ellipse at center,transparent 52%,#10253f33);pointer-events:none}
+main{position:fixed;inset:max(18px,env(safe-area-inset-top)) max(5%,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(5%,env(safe-area-inset-left))}
+header,nav,footer,#hud,#pedals{display:flex;align-items:center;justify-content:space-between}nav{gap:9px}
+button{color:white;background:#102239ad;border:1px solid #fff5;border-radius:12px;cursor:pointer;font:900 13px Arial;height:42px;min-width:42px;padding:0 12px;display:grid;place-items:center}
+button:active,.pressed{background:#ff6022!important;transform:scale(.96)}
+svg{height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#brand{font:1000 italic 21px Arial;letter-spacing:-1px;transform:skew(-10deg)}#brand i{display:inline-block;width:6px;transform:skew(-18deg);height:16px;background:#ff6425;box-shadow:-8px 0 #fff,-16px 0 #fff;margin:0 9px 0 20px}
+#intro{position:absolute;top:10%;width:100%;text-align:center;filter:drop-shadow(0 3px 8px #132a4355)}
+h1{font:1000 min(20vw,12vh) / .81 Arial;letter-spacing:-.058em;margin:0;transform:skew(-12deg) scaleX(.91);text-shadow:0 .04em #172f49,0 .08em #172f49;-webkit-text-stroke:.022em}
+em{display:block;color:#ff641d;font-style:normal}small{display:inline-block;background:#102842a1;padding:7px 12px;border-radius:4px;font:bold 11px Arial;letter-spacing:2.5px;margin-top:3vh;text-shadow:0 1px 5px #14233b}
+footer{position:absolute;bottom:2%;width:100%;flex-direction:column;gap:14px;text-shadow:0 1px 4px #102239,0 1px 9px #102239}
+.go{background:#ff5b14;border:1px solid #ff9854;width:min(78vw,300px);height:60px;font:1000 italic 21px Arial;letter-spacing:-.6px;box-shadow:0 4px #a92c05,0 8px 24px #121e3866;display:flex;justify-content:center;gap:24px;transform:skew(-7deg);border-radius:9px}
+.go:hover{filter:brightness(1.09)}#hint{font-size:11px;letter-spacing:1px}
+#hud{flex:1;margin-right:15px;gap:12px;font:italic 1000 25px Arial;text-shadow:0 2px 6px #112c47}
+#bar{flex:1;height:5px;border-radius:8px;background:#192a4780;position:relative}#progress{height:100%;background:#ff6722}#progress:after{content:'';float:right;border:4px solid white;margin:-2px;border-radius:50%}
+#hud span{font-size:12px}#time{position:absolute;top:49px;left:0;font:700 15px monospace}
+#pedals{position:absolute;bottom:1%;width:100%}#pedals div{display:flex;gap:10px}#pedals button{height:clamp(54px,16vw,84px);width:clamp(56px,17vw,88px);border-radius:22px;background:#10243f77;border:2px solid #fff9}#pedals svg{height:31px}#brake{padding:0;font-size:12px;border-color:#ff9157!important}
+#panel{position:fixed;inset:0;background:#071a31a6;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;text-align:center}h2{font:1000 italic min(11vw,60px) Arial;margin:0;letter-spacing:-2px}
+#call{position:absolute;top:19%;width:100%;text-align:center;font:1000 italic 34px Arial;text-shadow:0 2px 8px #12253f}
+[hidden]{display:none!important}
+@media(min-aspect-ratio:6/5){#intro{width:37%;top:20%}h1{font-size:min(10.3vw,16vh)}footer{width:37%;bottom:10%}#hud{max-width:560px}#pedals button{opacity:.7}}
+@media(max-height:540px){main{inset:10px 4%}footer{bottom:2%}.go{height:43px;width:min(33vw,250px);font-size:16px}#hint{display:none}small{font-size:9px}#intro{top:21%}#pedals button{height:56px;width:62px}#call{top:24%}}
+#look{position:absolute;top:48px;right:0;z-index:2;background:#142d46cf;border:1px solid #ffffff73;border-radius:9px;color:white;font:700 12px Arial;padding:7px;cursor:pointer}
+body.paper #shade{background:linear-gradient(#1a3b5e45,transparent 19%,transparent 80%,#17375685)}
+@media(max-aspect-ratio:6/5){#intro{top:max(92px,12%)}}
+@media(max-height:600px) and (max-aspect-ratio:6/5){h1{font-size:9vh}#intro small{display:none}}
+
+#effect{position:absolute;top:17%;width:100%;text-align:center;pointer-events:none;font:900 italic clamp(15px,5vw,36px) Arial;text-transform:uppercase;letter-spacing:-.03em;text-shadow:0 2px 6px #081c3c}
+#effect span{background:#102641e8;padding:.27em .58em;display:inline-block;transform:skew(-6deg);border-left:.24em solid #ff651e}
+#effect b{color:#ff9245;margin-right:.55em}
+body.sequence #call{top:29%}
+@media(max-height:560px){#effect{top:calc(100% - 44px);font-size:clamp(13px,2.4vw,20px)}body.sequence #call{top:22%}}
+</style>
+<canvas id="view"></canvas><div id="shade"></div><main>
+<header><div id="brand"><i></i>CODYN</div>
+<div id="hud" hidden><b id="rank"></b><div id="bar"><div id="progress"></div></div><b id="speed"></b><div id="time"></div></div>
+<nav><button id="quality" title="Graphics quality">AUTO</button><button id="sound" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><button id="pause" hidden aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5V19M16 5V19"/></svg></button></nav></header>
+<select id="look" aria-label="Snow style">
+<option value="sequence" selected>Auto • FX Sequence</option>
+<option value="paper">White Paper</option>
+<option value="noise">Procedural Noise</option>
+<option value="normal">Normal Maps</option>
+<option value="rough">Roughness Map</option>
+<option value="ao">Ambient Occlusion</option>
+<option value="hdr">HDRI Sky</option>
+<option value="soft">Soft Shadows</option>
+<option value="planar">Planar Reflection</option>
+<option value="sss">Subsurface Scattering</option>
+<option value="particles">Particles</option>
+<option value="volumetric">Volumetric Light</option>
+<option value="bloom">Bloom</option>
+<option value="motion">Motion Blur</option>
+<option value="grade">Color Grade</option>
+<option value="full">Full Graphics</option>
+</select>
+<div id="intro"><h1>SNOW<em>RALLY</em></h1><small>FROST LAKE &nbsp; / &nbsp; 3.2 KM</small></div>
+<footer id="foot"><button class="go" id="start">START RACE <svg viewBox="0 0 28 24"><path stroke-width="4" d="M4 4L11 12L4 20M15 4L22 12L15 20"/></svg></button><div id="hint">AUTO ACCELERATION</div></footer>
+<div id="effect" hidden><span><b id="fxNo"></b><strong id="fxName"></strong></span></div><div id="call"></div><div id="pedals" hidden><div><button id="l" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M16 4L8 12L16 20"/></svg></button><button id="r" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M8 4L16 12L8 20"/></svg></button></div><button id="brake">BRAKE</button></div>
+<div id="panel" hidden><h2 id="title"></h2><div id="result"></div><button class="go" id="resume">RESUME</button><button id="restart">RESTART</button></div></main>
+<script>/*game*/</script></html>
